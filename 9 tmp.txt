@@ -1,0 +1,2874 @@
+FreebuffLtxToVideo.txt
+
+làm sao cho opencode/freecode tự tạo video 10 phút clip học tiếng anh A1 A2 dùng ltx compufy trên máy tính dùng model character reference để cố định nhân vật theo chủ đề tiếng anh á
+
+Bạn hoàn toàn có thể xây dựng một hệ thống OpenCode + ComfyUI + LTX Video để tự động sản xuất video dài 10 phút dạy tiếng Anh trình độ A1–A2, chạy trên máy tính cá nhân.
+
+Mình khuyên bạn xây dựng theo hướng AI Video Factory: bạn chỉ nhập chủ đề, ví dụ At the Supermarket – English A1, sau đó AI tự làm toàn bộ:
+
+Viết kịch bản hội thoại tiếng Anh A1–A2.
+
+Chia nội dung thành các cảnh nhỏ.
+
+Tạo nhân vật hoạt hình cố định xuyên suốt video.
+
+Tạo hình ảnh tham chiếu nhân vật (Character Reference).
+
+Gửi từng cảnh sang ComfyUI để LTX tạo video.
+
+Tạo giọng đọc tiếng Anh, phân vai nam/nữ.
+
+Ghép video, âm thanh, phụ đề.
+
+Xuất video MP4 dài khoảng 10 phút.
+
+Điểm quan trọng: Không nên yêu cầu LTX tạo một video 10 phút trong một lần. Nên tạo khoảng 50–80 đoạn ngắn rồi ghép lại. Cách này dễ kiểm soát nhân vật, nội dung và chất lượng hơn.
+
+1. Kiến trúc hệ thống nên sử dụng
+OpenCode – AI đạo diễn và điều phối
+
+Lập kế hoạch, viết kịch bản, tạo prompt, quản lý tiến độ
+
+Python Video Production Pipeline
+
+Đọc JSON kịch bản · chia cảnh · quản lý nhân vật · gọi API
+
+Character Reference
+
+Ảnh nhân vật chuẩn, trang phục, bối cảnh
+
+ComfyUI + LTX
+
+Sinh video từng cảnh ngắn
+
+TTS Voice
+
+Giọng đọc, hội thoại, phát âm
+
+Subtitle + FFmpeg
+
+Phụ đề, ghép cảnh, xuất MP4
+
+English Learning Video – 10 phút
+
+MP4 · 16:9 · English A1–A2 · phụ đề song ngữ
+
+2. Cách cố định nhân vật bằng Character Reference
+Đây là phần quan trọng nhất.
+
+Mình đề xuất dùng hai hướng:
+
+AI Sprite Image Generator | glima.ai
+ 
+A. Character Reference Sheet
+
+Tạo một ảnh tham chiếu chứa nhân vật nhìn chính diện, nghiêng, toàn thân, biểu cảm và trang phục. Dùng cùng một ảnh tham chiếu trong các cảnh liên quan.
+
+AI Grocery Shopping List Creator | Hyperspace
+ 
+B. Image-to-Video / IC-LoRA
+
+Dùng ảnh tham chiếu làm điều kiện cho LTX tạo chuyển động. Với các cảnh khác nhau, vẫn giữ ảnh nhận diện nhân vật, đồng thời thay đổi hành động và bối cảnh.
+
+Các workflow đáng chú ý:
+
+LTX-2.3 IC-LoRA Reference Sheet Control : workflow chuyên dùng ảnh reference sheet để giữ nhân vật, đạo cụ và địa điểm nhất quán.
+
+LTX Image-to-Video : dùng ảnh đầu vào để điều khiển ngoại hình và bố cục.
+
+LTX Union Control IC-LoRA : điều khiển chuyển động qua pose, depth và edge.
+
+Lưu ý: Character Reference giúp tăng tính nhất quán, không đảm bảo mọi frame giống tuyệt đối. Nên giữ cùng seed, reference, mô tả ngoại hình và trang phục. Với LTX-2.5, workflow Image-to-Video chính thức cũng hỗ trợ lấy ảnh đầu vào để duy trì ngoại hình nhân vật. 
+
+Comfy
++2
+
+3. Công thức làm video tiếng Anh A1–A2 dài 10 phút
+Ví dụ chủ đề: At the Supermarket – Shopping for Food.
+
+Supermarket Simulator APK 안드로이드용 다운로드 - 최신 버전
+ 
+Juego de Simulador de Cajero de Supermercado 🕹️ Juega gratis online | PLIX.GG
+ 
+Create Pixar Animation Style Videos with AI | Hypernatural
+
+ 
+Thời lượng
+
+Nội dung
+
+00:00–00:40
+
+Giới thiệu từ vựng
+
+00:40–02:00
+
+Nhân vật vào siêu thị
+
+02:00–04:00
+
+Hội thoại mua thực phẩm
+
+04:00–06:00
+
+Hỏi giá và số lượng
+
+06:00–07:30
+
+Luyện nghe và nhắc lại
+
+07:30–09:00
+
+Quiz tiếng Anh
+
+09:00–10:00
+
+Ôn tập và kết thúc
+
+Mỗi cảnh nên dài khoảng 5–12 giây. Nếu làm 10 phút thì có thể cần 60–100 clip ngắn, tùy cách dựng.
+
+Một mẹo rất quan trọng: Không nên bắt LTX tạo toàn bộ hội thoại và giọng đọc chính xác. Hãy dùng TTS riêng để kiểm soát phát âm, tốc độ, giọng nam/nữ và đồng bộ phụ đề. Video LTX chủ yếu tạo hình ảnh và chuyển động.
+
+4. Cấu trúc thư mục dự án
+Bạn có thể yêu cầu OpenCode tự xây dựng dự án như sau:
+
+
+text
+english-video-factory/
+│
+├── config/
+│   ├── settings.yaml
+│   └── characters.json
+│
+├── characters/
+│   ├── alex/
+│   │   ├── reference.png
+│   │   ├── front.png
+│   │   └── expressions.png
+│   └── emma/
+│       ├── reference.png
+│       ├── front.png
+│       └── expressions.png
+│
+├── topics/
+│   └── supermarket/
+│       ├── script.json
+│       ├── storyboard.json
+│       └── prompts.json
+│
+├── workflows/
+│   ├── ltx_i2v.json
+│   └── ltx_character_reference.json
+│
+├── generated/
+│   ├── images/
+│   ├── video/
+│   ├── audio/
+│   └── subtitles/
+│
+├── output/
+│   └── supermarket_A1.mp4
+│
+└── src/
+    ├── planner.py
+    ├── character_manager.py
+    ├── script_generator.py
+    ├── comfyui_client.py
+    ├── video_generator.py
+    ├── tts_generator.py
+    ├── subtitle_generator.py
+    └── video_assembler.py
+5. Prompt giao cho OpenCode để tự xây dựng hệ thống
+Đây là phần bạn có thể copy nguyên khối và đưa vào OpenCode.
+
+
+text
+
+Bạn là Senior AI Video Automation Engineer.
+
+Hãy xây dựng một dự án tên English Video Factory.
+
+MỤC TIÊU:
+Tự động sản xuất video dạy tiếng Anh trình độ A1-A2,
+thời lượng 10 phút, sử dụng ComfyUI và LTX Video
+chạy local trên máy tính.
+
+CÔNG NGHỆ:
+- OpenCode làm AI Agent điều phối dự án.
+- Python làm backend.
+- ComfyUI API để gửi workflow.
+- LTX Video / LTX-2.3 hoặc phiên bản tương thích
+  với workflow đang cài.
+- Character Reference Sheet và IC-LoRA
+  để giữ nhận diện nhân vật.
+- Image-to-Video để tạo từng cảnh.
+- TTS để tạo giọng đọc tiếng Anh.
+- FFmpeg để ghép video, âm thanh và phụ đề.
+- JSON để quản lý kịch bản và storyboard.
+
+QUY TRÌNH:
+
+BƯỚC 1: INPUT
+Người dùng nhập:
+- Chủ đề tiếng Anh.
+- Trình độ A1 hoặc A2.
+- Thời lượng video.
+- Phong cách hoạt hình.
+- Nhân vật sử dụng.
+
+BƯỚC 2: SCRIPT
+Tự động viết kịch bản:
+- English đơn giản, đúng trình độ.
+- Hội thoại tự nhiên.
+- Có hai nhân vật chính.
+- Có từ vựng mới.
+- Có giải thích tiếng Việt.
+- Có phần luyện nghe.
+- Có phần quiz cuối video.
+
+BƯỚC 3: CHARACTER MANAGER
+Tạo và lưu hồ sơ nhân vật:
+- Tên.
+- Khuôn mặt.
+- Kiểu tóc.
+- Màu tóc.
+- Trang phục.
+- Chiều cao tương đối.
+- Giọng nói.
+- Character Reference Image.
+
+Không tạo lại nhân vật tùy tiện ở mỗi cảnh.
+Tái sử dụng reference image trong toàn bộ dự án.
+
+BƯỚC 4: STORYBOARD
+Chia video thành các scene khoảng 5-12 giây.
+
+Mỗi scene phải có:
+- scene_id
+- duration
+- location
+- characters
+- action
+- camera
+- English dialogue
+- Vietnamese translation
+- visual_prompt
+- negative_prompt
+- reference_images
+- voice_id
+- subtitle
+
+BƯỚC 5: COMFYUI
+Tạo module comfyui_client.py.
+
+Yêu cầu:
+- Kết nối ComfyUI qua HTTP API local.
+- Đọc workflow JSON có sẵn.
+- Thay thế prompt và image input.
+- Giữ các node Character Reference.
+- Gửi workflow tới /prompt.
+- Theo dõi tiến độ bằng history và websocket.
+- Tải kết quả video về thư mục generated.
+- Xử lý lỗi và retry.
+- Không gửi job trùng lặp.
+
+Không tự giả định tên node hoặc ID node.
+Phải đọc workflow thực tế của ComfyUI trước khi
+viết phần ánh xạ tham số.
+
+BƯỚC 6: VIDEO GENERATION
+Mỗi scene tạo video riêng.
+Dùng reference image tương ứng.
+Giữ nhất quán khuôn mặt, tóc, trang phục.
+Thay đổi hành động và background theo storyboard.
+
+BƯỚC 7: AUDIO
+Tạo giọng đọc riêng cho từng nhân vật.
+Tạo English voice và Vietnamese explanation.
+Giữ phát âm rõ, tốc độ phù hợp A1-A2.
+Xuất file WAV.
+
+BƯỚC 8: SUBTITLE
+Tạo phụ đề:
+- English ở dòng trên.
+- Vietnamese ở dòng dưới.
+- Đồng bộ với audio.
+- Có thể bật/tắt phụ đề.
+- Xuất SRT và ASS.
+
+BƯỚC 9: ASSEMBLY
+Dùng FFmpeg:
+- Ghép các scene theo storyboard.
+- Đồng bộ audio.
+- Chèn subtitle.
+- Thêm background music nhỏ.
+- Chuẩn hóa âm lượng.
+- Xuất MP4 H.264.
+- Tỷ lệ 16:9.
+- 1920x1080 nếu phần cứng cho phép.
+
+BƯỚC 10: QUALITY CONTROL
+Kiểm tra:
+- Đủ thời lượng.
+- Không thiếu scene.
+- Không thiếu audio.
+- Subtitle không bị lỗi.
+- Nhân vật không thay đổi bất thường.
+- Không có clip lỗi hoặc đen hình.
+
+YÊU CẦU KỸ THUẬT:
+- Có giao diện web đơn giản để nhập chủ đề.
+- Có nút Generate Project.
+- Có nút Generate All Scenes.
+- Có nút Retry Failed Scenes.
+- Có tiến độ từng scene.
+- Có khả năng dừng và tiếp tục dự án.
+- Lưu trạng thái để không phải tạo lại clip đã hoàn thành.
+- Không tự động tải model nếu chưa được người dùng xác nhận.
+
+CÁCH TRIỂN KHAI:
+1. Kiểm tra cấu hình máy tính.
+2. Kiểm tra ComfyUI đang chạy.
+3. Đọc workflow LTX có sẵn.
+4. Xây dựng từng module.
+5. Test một scene trước.
+6. Test một video 30 giây.
+7. Sau khi đạt yêu cầu mới chạy video 10 phút.
+
+Hãy tự triển khai dự án hoàn chỉnh,
+có README hướng dẫn cài đặt và chạy local.
+Không chỉ tạo code mẫu hoặc mô tả lý thuyết.
+6. Cài đặt và kết nối ComfyUI
+Theo hướng dẫn LTX chính thức, ComfyUI có các workflow Text-to-Video, Image-to-Video và First/Last Frame. Bạn có thể bắt đầu từ template có sẵn rồi cho OpenCode đọc và tự động hóa. 
+
+LTX Documentation
++1
+
+ComfyUI: Tải ComfyUI 
+
+LTX Video: ComfyUI-LTXVideo trên GitHub 
+
+LTX Documentation: Hướng dẫn cài đặt LTX 
+
+OpenCode: Trang chủ OpenCode 
+
+ComfyUI thường chạy local tại:
+
+
+text
+http://127.0.0.1:8188
+Các API mà Python có thể sử dụng:
+
+
+text
+POST /prompt
+GET  /history/{prompt_id}
+GET  /view?filename=...
+WS   /ws
+7. Mình cần biết cấu hình máy tính để thiết kế workflow phù hợp
+Đặc biệt là VRAM card NVIDIA. LTX-2.5 có nhiều cấu hình model khác nhau; tài liệu chính thức đưa ra cấu hình tham khảo 32GB+ VRAM cho workflow tiêu chuẩn, đồng thời có các biến thể tiết kiệm VRAM. 
+
+LTX Documentation
++1
+
+Cấu hình máy của bạn
+1. Card đồ họa (GPU)
+
+
+RTX 3060 12GB
+
+RTX 4060 Ti 16GB
+
+RTX 4070 / 4070 Ti
+
+RTX 4080 16GB
+
+RTX 4090 24GB
+
+RTX 5090 32GB
+
+GPU khác / chưa biết
+2. RAM
+
+
+16GB
+
+32GB
+
+64GB
+
+128GB
+3. Hệ điều hành
+
+
+Windows 11
+
+Windows 10
+
+Linux
+4. Model video muốn dùng
+
+
+LTX-2.3 / LTX-2.5
+
+LTX-2.0
+
+Để AI tự chọn phiên bản phù hợp
+5. Phong cách video
+
+
+Hoạt hình 3D kiểu Pixar
+
+Anime Nhật Bản
+
+Hoạt hình 2D giáo dục
+
+Người thật cinematic
+6. Mức độ tự động
+
+
+Tự động 100% từ chủ đề đến MP4
+
+Cho duyệt kịch bản và nhân vật trước
+Mình muốn thiết kế cho bạn theo hướng có thể nhập một chủ đề bất kỳ như At the Restaurant, Daily Routine, Job Interview, Traveling, At the Airport rồi hệ thống tự sản xuất cả một video bài học 10 phút, sử dụng cùng bộ nhân vật Alex và Emma xuyên suốt nhiều tập.
+
+
+uhm tôi muốn opencode/freecode tự vào comfyui làm hết, tạo hình ảnh character nó cần trong comfyui luôn á dc ko?
+
+Được nhé! Và mình nghĩ đây mới là cách làm tối ưu: OpenCode điều khiển ComfyUI hoàn toàn tự động, kể cả tạo nhân vật, tạo ảnh reference, tạo storyboard và sinh video. Bạn không cần tự vào ComfyUI kéo node hay tạo ảnh thủ công.
+
+Mô hình mình đề xuất là:
+
+OpenCode làm đạo diễn, ComfyUI làm studio sản xuất
+OpenCode / FreeCode
+
+Nhận chủ đề và tự lập kế hoạch sản xuất
+
+ComfyUI – Tự động thực hiện workflow
+
+Consistent Characters for AI Children's Books: 2026 Guide
+ 
+1. Tạo nhân vật
+
+Character design, biểu cảm, trang phục
+Best Emotion Sheet for Character Design: Create Consistent Expressions | Scenario Workflows
+ 
+2. Tạo reference
+
+Character Reference Sheet
+TVC Storyboards for Chio :: Behance
+ 
+3. Tạo storyboard
+
+Ảnh cho từng cảnh
+Create Pixar Animation Style Videos with AI | Hypernatural
+ 
+4. Tạo video LTX
+
+Image-to-Video, giữ nhân vật
+Python + FFmpeg
+
+Tạo giọng nói, phụ đề, ghép video
+
+Video tiếng Anh A1–A2 hoàn chỉnh
+
+10:00 phút
+MP4 · 1080p · Nhân vật nhất quán · Phụ đề
+1. OpenCode phải tự làm những gì trong ComfyUI?
+Mình sẽ thiết kế để OpenCode thực hiện 8 công đoạn:
+
+Công đoạn
+
+Việc OpenCode tự làm
+
+1
+
+Mở và kiểm tra ComfyUI API
+
+2
+
+Chọn workflow tạo ảnh nhân vật
+
+3
+
+Tạo nhân vật nam, nữ
+
+4
+
+Tạo ảnh reference nhiều góc, biểu cảm
+
+5
+
+Tạo ảnh các bối cảnh
+
+6
+
+Tạo ảnh keyframe từng cảnh
+
+7
+
+Gửi ảnh và reference vào workflow LTX
+
+8
+
+Tạo video, kiểm tra và tạo lại cảnh lỗi
+
+Đặc biệt, OpenCode phải biết đọc workflow JSON, xác định node và tự thay prompt, ảnh đầu vào, seed, model theo từng cảnh.
+
+Không cần OpenCode điều khiển chuột để kéo node. Dùng ComfyUI API sẽ ổn định và dễ tự động hóa hơn.
+
+2. Quy trình tạo nhân vật cố định
+Ví dụ bạn tạo series học tiếng Anh với hai nhân vật Alex và Emma.
+
+Realistic 3D Characters Midjourney Prompt | PromptBase
+ 
+Mira - Character sheet
+ 
+Animation Blog: How to Use the Amy and Sam Maya Rigs
+
+ 
+OpenCode sẽ yêu cầu ComfyUI tạo:
+
+Alex: nam trẻ, tóc nâu, áo xanh, quần jeans.
+
+Emma: nữ trẻ, tóc nâu, áo hồng, quần sáng màu.
+
+Ảnh toàn thân.
+
+Ảnh chân dung.
+
+Góc nhìn chính diện, nghiêng, sau lưng.
+
+Các biểu cảm: vui, buồn, ngạc nhiên, nói chuyện.
+
+Sau đó lưu ảnh reference và dùng chúng trong mọi tập.
+
+Lưu ý: Có thể cần workflow IC-LoRA hoặc image reference tương thích với model LTX đang dùng. Không phải workflow LTX nào cũng hỗ trợ character reference trực tiếp.
+
+3. Cấu trúc hệ thống mình muốn OpenCode xây dựng
+
+text
+AI_ENGLISH_VIDEO_FACTORY/
+│
+├── comfyui/
+│   ├── workflow_templates/
+│   │   ├── character_design.json
+│   │   ├── character_reference.json
+│   │   ├── background_generation.json
+│   │   ├── storyboard_generation.json
+│   │   └── ltx_video_generation.json
+│   │
+│   └── api_controller.py
+│
+├── characters/
+│   ├── alex/
+│   └── emma/
+│
+├── projects/
+│   └── supermarket_A1/
+│       ├── script.json
+│       ├── characters.json
+│       ├── storyboard.json
+│       ├── scenes/
+│       └── final.mp4
+│
+├── agents/
+│   ├── director.py
+│   ├── character_agent.py
+│   ├── storyboard_agent.py
+│   ├── video_agent.py
+│   └── quality_agent.py
+│
+└── main.py
+4. Prompt quan trọng để giao cho OpenCode
+Bạn có thể copy đoạn này vào OpenCode để nó hiểu đúng yêu cầu:
+
+
+text
+
+Tôi muốn xây dựng hệ thống AI English Video Factory.
+
+YÊU CẦU QUAN TRỌNG:
+
+OpenCode phải tự điều khiển toàn bộ ComfyUI thông qua API.
+
+Tôi không muốn phải tự mở ComfyUI, kéo node,
+tạo ảnh nhân vật hoặc nhập prompt thủ công.
+
+Hãy xây dựng một Autonomous ComfyUI Agent.
+
+NHIỆM VỤ:
+
+1. Tự kiểm tra ComfyUI đang hoạt động.
+2. Đọc các workflow JSON hiện có.
+3. Phân tích node và model đang được cài.
+4. Tự chọn workflow phù hợp cho từng nhiệm vụ.
+
+CHARACTER CREATION:
+
+Khi tôi nhập chủ đề video, AI phải:
+- Kiểm tra thư viện nhân vật hiện có.
+- Nếu chưa có nhân vật thì tạo mới bằng ComfyUI.
+- Tạo character design.
+- Tạo character reference sheet.
+- Tạo ảnh toàn thân và chân dung.
+- Tạo biểu cảm và góc nhìn.
+- Lưu tất cả vào thư viện nhân vật.
+- Không tạo nhân vật mới nếu nhân vật cũ đã tồn tại.
+
+STORYBOARD:
+
+- Đọc kịch bản.
+- Tự phân chia scene.
+- Tạo prompt ảnh cho từng scene.
+- Xác định nhân vật xuất hiện.
+- Tái sử dụng character reference.
+- Tạo keyframe bằng ComfyUI.
+
+VIDEO:
+
+- Gửi keyframe đến LTX workflow.
+- Gửi character reference nếu workflow hỗ trợ.
+- Tạo video cho từng scene.
+- Theo dõi trạng thái từng job.
+- Retry nếu lỗi.
+- Lưu video theo thứ tự.
+
+COMFYUI API:
+
+Sử dụng:
+POST /prompt
+GET /history/{prompt_id}
+GET /view
+WebSocket /ws
+
+Không giả định node ID.
+Phải phân tích workflow JSON trước khi thay đổi node.
+Không tự tạo workflow với node không tồn tại.
+
+AUTONOMOUS EXECUTION:
+
+Tôi chỉ muốn nhập:
+- Chủ đề tiếng Anh.
+- Trình độ A1/A2.
+- Thời lượng.
+- Phong cách hình ảnh.
+
+Sau đó AI tự sản xuất toàn bộ video.
+
+Trước tiên hãy kiểm tra môi trường local,
+model, custom nodes, GPU và workflow đang có.
+
+Hãy xây dựng hệ thống có thể chạy thực tế,
+không chỉ tạo bản demo hoặc code giả lập.
+5. Mình cần xác nhận thêm một điều để thiết kế đúng
+Bạn muốn hệ thống hoạt động theo kiểu nào?
+
+A. Cách tạo video
+
+
+Tự động hoàn toàn: nhập chủ đề → AI tự tạo nhân vật mới nếu cần → tạo ảnh → video → MP4.
+
+Có thư viện nhân vật cố định: tạo Alex và Emma một lần, tất cả video sau đều dùng lại.
+
+Kết hợp: có nhân vật cố định nhưng mỗi chủ đề được phép tạo thêm nhân vật phụ.
+B. Cách giữ nhân vật
+
+
+Chỉ dùng ảnh reference và Image-to-Video.
+
+Dùng Character Reference / IC-LoRA nếu workflow LTX hỗ trợ.
+
+Kết hợp reference sheet + IC-LoRA + ảnh keyframe để giữ nhân vật tốt nhất.
+Mục tiêu cuối cùng là bạn chỉ cần gõ: “Tạo video tiếng Anh A1 chủ đề đi nhà hàng”, OpenCode tự vận hành cả studio ComfyUI cho đến khi có video hoàn chỉnh.
+
+
+Tôi chọn phương án A cho cách tạo video và phương án B cho giữ nhân vật. Hãy thiết kế kiến trúc Autonomous ComfyUI Agent và prompt triển khai OpenCode hoàn chỉnh.
+
+Mình sẽ thiết kế theo đúng hai lựa chọn của bạn:
+
+Phương án A: Mỗi lần nhập chủ đề, AI tự quyết định tạo nhân vật mới, tạo ảnh, storyboard và video. Không cần bạn chuẩn bị nhân vật trước.
+
+Phương án B: Dùng Character Reference / IC-LoRA Ingredients của LTX khi workflow tương thích để duy trì nhận diện nhân vật xuyên suốt các cảnh.
+
+Có một điểm kỹ thuật rất đáng chú ý: LTX có adapter Ingredients, chuyên duy trì tính nhất quán của nhân vật, đạo cụ và bối cảnh từ một reference sheet. Đây phù hợp với yêu cầu của bạn hơn việc chỉ dùng một ảnh đầu vào thông thường. 
+
+LTX Documentation
++1
+
+Mình đề xuất xây dựng hệ thống theo nguyên tắc: OpenCode là đạo diễn AI, Python là người điều phối, ComfyUI là studio tạo hình và video.
+
+1. Kiến trúc Autonomous ComfyUI Agent
+OpenCode – Director Agent
+
+Nhận yêu cầu, lập kế hoạch, giao nhiệm vụ cho các agent
+
+Project Orchestrator – Python
+
+Quản lý job, trạng thái, file, retry, checkpoint
+
+Environment Agent
+
+Kiểm tra GPU, model, node, workflow
+
+Script Agent
+
+Viết kịch bản A1–A2
+
+Character Agent
+
+Tạo nhân vật và reference sheet
+
+Storyboard Agent
+
+Tạo cảnh và keyframe
+
+ComfyUI Agent
+
+Chạy workflow tự động
+
+Quality Agent
+
+Kiểm tra kết quả và retry
+
+ComfyUI API
+
+Workflow 01
+Tạo ảnh nhân vật
+
+Workflow 02
+Character reference
+
+Workflow 03
+Storyboard và keyframe
+
+Workflow 04
+LTX Ingredients I2V
+
+TTS + FFmpeg + Subtitle
+
+Ghép toàn bộ thành video MP4 hoàn chỉnh
+
+2. Quy trình tự động thực tế
+Ví dụ bạn nhập:
+
+Tạo video tiếng Anh A1 chủ đề At the Restaurant, dài 10 phút, hoạt hình 3D.
+
+Hệ thống sẽ chạy:
+
+Bước
+
+Hành động
+
+01
+
+OpenCode kiểm tra môi trường ComfyUI
+
+02
+
+AI viết kịch bản và xác định nhân vật
+
+03
+
+ComfyUI tạo ảnh nhân vật
+
+04
+
+ComfyUI tạo reference sheet
+
+05
+
+AI tạo storyboard khoảng 60–80 cảnh
+
+06
+
+ComfyUI tạo keyframe cho từng cảnh
+
+07
+
+LTX Ingredients nhận reference và tạo chuyển động
+
+08
+
+TTS tạo giọng đọc và hội thoại
+
+09
+
+FFmpeg ghép video, tiếng và phụ đề
+
+10
+
+Quality Agent kiểm tra, xuất MP4
+
+Không nên coi 60–80 cảnh là số cố định. Hệ thống cần tính số cảnh theo độ dài thoại, chuyển động và thời lượng thực tế.
+
+Cách tạo và giữ nhân vật
+Friendly Brazilian Man 3d Character Turnaround For Branded Campaign In Pixar Style, Clipart Guy, Guy Clipart, Clipart Of A Guy PNG Transparent Image and Clipart for Free Download
+ 
+Momo Ayase Dan Da Dan VRChat Avatar - 綾瀬桃ダンダダンVRChatアバター - cybersoul - BOOTH
+ 
+Pin on bwwm
+
+ 
+Ví dụ video đầu tiên có Alex và Emma:
+
+Tạo Alex và Emma từ đầu.
+
+Tạo reference sheet chứa hai nhân vật.
+
+Tạo các keyframe có nhân vật xuất hiện.
+
+Dùng Ingredients IC-LoRA để tham chiếu các nhân vật trong từng cảnh.
+
+Lưu reference của dự án để có thể tái sử dụng nếu làm phần tiếp theo.
+
+Lưu ý quan trọng: Ingredients IC-LoRA có yêu cầu workflow riêng và reference sheet dạng composite. Nó không đồng nghĩa với việc đưa một ảnh character sheet bất kỳ vào workflow IC-LoRA nào cũng chạy được. Agent phải kiểm tra đúng adapter, model và workflow trước khi sử dụng. 
+
+LTX Documentation
++1
+
+3. Cấu trúc thư mục dự án hoàn chỉnh
+Mình muốn OpenCode tạo một dự án có khả năng tự chạy, lưu tiến độ và tiếp tục khi máy tính bị tắt.
+
+
+text
+ENGLISH_VIDEO_FACTORY/
+│
+├── AGENTS.md
+├── opencode.json
+├── README.md
+├── requirements.txt
+├── .env.example
+│
+├── config/
+│   ├── settings.yaml
+│   ├── comfyui.yaml
+│   ├── models.yaml
+│   └── video_presets.yaml
+│
+├── agents/
+│   ├── director.md
+│   ├── environment.md
+│   ├── script_writer.md
+│   ├── character_designer.md
+│   ├── storyboard.md
+│   ├── comfyui_operator.md
+│   └── quality_control.md
+│
+├── workflows/
+│   ├── image_generation/
+│   ├── character_reference/
+│   ├── storyboard/
+│   └── ltx_video/
+│
+├── src/
+│   ├── main.py
+│   ├── orchestrator.py
+│   ├── state_manager.py
+│   ├── environment_scanner.py
+│   ├── comfyui_client.py
+│   ├── workflow_inspector.py
+│   ├── workflow_mapper.py
+│   ├── character_manager.py
+│   ├── script_generator.py
+│   ├── storyboard_generator.py
+│   ├── scene_generator.py
+│   ├── tts_generator.py
+│   ├── subtitle_generator.py
+│   ├── ffmpeg_assembler.py
+│   └── quality_control.py
+│
+├── projects/
+│   └── [project_id]/
+│       ├── project.json
+│       ├── script.json
+│       ├── storyboard.json
+│       ├── characters/
+│       ├── reference_sheets/
+│       ├── backgrounds/
+│       ├── keyframes/
+│       ├── videos/
+│       ├── audio/
+│       ├── subtitles/
+│       └── output/
+│
+├── dashboard/
+│   └── app.py
+│
+└── logs/
+Điểm quan trọng là workflow_inspector.py và workflow_mapper.py.
+
+Chúng giúp OpenCode không phải đoán node ID của ComfyUI. Agent sẽ:
+
+Đọc workflow thực tế.
+
+Kiểm tra node bằng /object_info.
+
+Phân tích các đầu vào và đầu ra.
+
+Tạo mapping giữa các trường như prompt, seed, ảnh reference, số frame và model.
+
+Kiểm tra workflow trước khi gửi job.
+
+ComfyUI có API hỗ trợ queue, lịch sử và WebSocket, nên có thể vận hành hoàn toàn qua backend mà không cần thao tác kéo thả trên giao diện. 
+
+LTX Documentation
++1
+
+4. Prompt triển khai hoàn chỉnh cho OpenCode
+Đây là prompt chính. Bạn nên mở OpenCode tại một thư mục dự án mới, sau đó đưa toàn bộ nội dung bên dưới cho nó.
+
+
+text
+
+# PROJECT: ENGLISH VIDEO FACTORY
+# AUTONOMOUS COMFYUI + LTX VIDEO AGENT
+
+Bạn là Senior AI Architect, Python Engineer,
+ComfyUI Workflow Engineer và AI Video Director.
+
+NHIỆM VỤ:
+Xây dựng một hệ thống Autonomous English Video Factory
+chạy local trên máy tính cá nhân.
+
+Tôi chỉ muốn nhập một chủ đề tiếng Anh.
+OpenCode phải tự điều khiển ComfyUI để tạo toàn bộ
+ảnh nhân vật, reference sheet, storyboard, keyframe
+và video LTX.
+
+Tôi không muốn tự kéo node, tự nhập prompt,
+tự tạo hình ảnh hoặc tự gửi từng workflow.
+
+==================================================
+I. MỤC TIÊU
+==================================================
+
+Tạo video học tiếng Anh:
+- Trình độ A1 và A2.
+- Thời lượng mặc định 10 phút.
+- Tỷ lệ 16:9.
+- Phong cách hoạt hình 3D.
+- Hội thoại tiếng Anh tự nhiên.
+- Có giải thích tiếng Việt.
+- Có phụ đề song ngữ.
+- Có giọng đọc riêng cho từng nhân vật.
+
+Hệ thống phải hỗ trợ nhiều chủ đề:
+- At the Restaurant
+- At the Supermarket
+- Daily Routine
+- At the Airport
+- At the Hotel
+- Job Interview
+- Shopping
+- Traveling
+- Meeting New Friends
+- Family
+- School
+- Doctor Visit
+
+==================================================
+II. AUTONOMOUS AGENT ARCHITECTURE
+==================================================
+
+Tạo các agent:
+
+1. Director Agent
+   Quản lý toàn bộ dự án và phân công nhiệm vụ.
+
+2. Environment Agent
+   Kiểm tra GPU, VRAM, RAM, ComfyUI,
+   model, custom nodes và workflow.
+
+3. Script Agent
+   Viết kịch bản tiếng Anh A1-A2.
+
+4. Character Agent
+   Thiết kế nhân vật bằng ComfyUI.
+
+5. Storyboard Agent
+   Chia kịch bản thành từng cảnh.
+
+6. ComfyUI Operator Agent
+   Đọc và thực thi workflow JSON.
+
+7. Video Agent
+   Tạo video bằng LTX.
+
+8. Audio Agent
+   Tạo giọng nói và âm thanh.
+
+9. Quality Agent
+   Kiểm tra và sửa lỗi sản phẩm.
+
+Các agent phải chia sẻ trạng thái dự án.
+Không được tạo dữ liệu mâu thuẫn giữa các agent.
+
+==================================================
+III. ENVIRONMENT DISCOVERY
+==================================================
+
+Trước khi tạo video:
+
+- Kiểm tra ComfyUI API.
+- Kiểm tra GPU và VRAM.
+- Kiểm tra CUDA nếu có.
+- Kiểm tra model checkpoint.
+- Kiểm tra custom nodes.
+- Kiểm tra workflow templates.
+- Kiểm tra FFmpeg.
+- Kiểm tra ổ đĩa còn trống.
+
+ComfyUI mặc định:
+http://127.0.0.1:8188
+
+Tuy nhiên phải cho phép thay đổi URL.
+
+Đọc các endpoint:
+- /system_stats
+- /object_info
+- /queue
+- /history
+- /prompt
+
+Không tự động cài model dung lượng lớn
+hoặc thay đổi môi trường Python của ComfyUI
+khi chưa được xác nhận.
+
+Tạo báo cáo environment_report.json.
+
+==================================================
+IV. AUTONOMOUS COMFYUI OPERATOR
+==================================================
+
+Đây là module quan trọng nhất.
+
+Tạo comfyui_client.py.
+
+Chức năng:
+
+1. Kết nối ComfyUI.
+2. Kiểm tra trạng thái.
+3. Upload ảnh bằng API.
+4. Đọc danh sách node.
+5. Đọc workflow JSON.
+6. Phân tích node đầu vào và đầu ra.
+7. Thay đổi prompt.
+8. Thay đổi seed.
+9. Thay đổi image input.
+10. Thay đổi model nếu tương thích.
+11. Gửi workflow đến /prompt.
+12. Theo dõi job bằng WebSocket.
+13. Kiểm tra /history/{prompt_id}.
+14. Tải file kết quả.
+15. Lưu log.
+16. Retry nếu lỗi.
+
+Không giả định node ID.
+
+Tạo workflow_inspector.py để phân tích workflow.
+
+Tạo workflow_mapper.py để ánh xạ:
+- positive prompt
+- negative prompt
+- seed
+- image input
+- reference input
+- model
+- duration
+- frame count
+- resolution
+
+Mọi mapping phải được kiểm chứng từ workflow thực tế.
+
+Nếu không tìm được node phù hợp:
+- Không tự ý thay đổi graph.
+- Ghi lỗi rõ ràng.
+- Đưa ra hướng xử lý.
+
+==================================================
+V. CHARACTER DESIGN AGENT
+==================================================
+
+Khi bắt đầu dự án mới:
+
+Director Agent xác định:
+- Có bao nhiêu nhân vật.
+- Giới tính.
+- Độ tuổi hình ảnh.
+- Ngoại hình.
+- Trang phục.
+- Màu sắc.
+- Tính cách.
+- Giọng nói.
+
+Sau đó Character Agent sử dụng ComfyUI
+để tạo hình ảnh.
+
+Tạo các ảnh:
+
+1. Full body character.
+2. Portrait.
+3. Front view.
+4. Side view.
+5. Back view.
+6. Expression sheet.
+7. Character reference sheet.
+
+Ưu tiên tạo ảnh nhân vật trên nền đơn giản,
+ánh sáng đồng nhất và không bị che khuất.
+
+Lưu character_profile.json.
+
+Lưu reference image vào:
+projects/{project_id}/characters/
+
+Tạo reference sheet composite
+phù hợp workflow LTX Ingredients.
+
+Không được tự nhận rằng một workflow
+đang hỗ trợ Ingredients nếu chưa kiểm tra
+node, adapter và model tương ứng.
+
+==================================================
+VI. LTX CHARACTER CONSISTENCY
+==================================================
+
+Ưu tiên LTX Ingredients IC-LoRA.
+
+Phải tìm và kiểm tra workflow tương thích
+với phiên bản model LTX đang cài.
+
+Đọc adapter metadata và hướng dẫn chính thức.
+
+Nếu Ingredients workflow hoạt động:
+- Sử dụng reference sheet chung.
+- Giữ đúng danh tính nhân vật.
+- Mô tả vị trí các nhân vật trong reference.
+- Mô tả hành động trong clip riêng biệt.
+- Dùng cùng reference sheet xuyên suốt các cảnh.
+
+Nếu Ingredients không khả dụng:
+- Sử dụng Image-to-Video.
+- Dùng keyframe có nhân vật làm ảnh đầu vào.
+- Dùng prompt ngoại hình nhất quán.
+- Không tự tuyên bố đã sử dụng IC-LoRA.
+
+Không tự tải hoặc cài adapter không tương thích.
+
+==================================================
+VII. STORYBOARD AGENT
+==================================================
+
+Viết storyboard dựa trên kịch bản.
+
+Mỗi scene phải có:
+
+scene_id
+duration_seconds
+location
+characters
+character_positions
+action
+camera_angle
+camera_movement
+visual_prompt
+negative_prompt
+reference_sheet
+keyframe_prompt
+english_dialogue
+vietnamese_translation
+voice_id
+subtitle
+
+Tính tổng thời lượng các scene.
+
+Không tạo scene chỉ để đủ số lượng.
+Mỗi scene phải có mục đích kể chuyện hoặc dạy học.
+
+==================================================
+VIII. IMAGE GENERATION
+==================================================
+
+Dùng ComfyUI tạo:
+
+- Character images.
+- Character reference sheets.
+- Backgrounds.
+- Props.
+- Scene keyframes.
+
+Tạo ảnh theo phong cách thống nhất.
+
+Ưu tiên tái sử dụng ảnh reference đã tạo.
+
+Mỗi keyframe phải được lưu riêng.
+
+Không tạo toàn bộ storyboard trong một workflow
+nếu workflow không hỗ trợ batch đúng cách.
+
+==================================================
+IX. LTX VIDEO GENERATION
+==================================================
+
+Tạo video từ từng keyframe.
+
+Ưu tiên:
+LTX Image-to-Video.
+LTX Ingredients IC-LoRA nếu tương thích.
+
+Mỗi scene có workflow và prompt riêng.
+
+Kiểm tra:
+- Số frame.
+- FPS.
+- Resolution.
+- Model.
+- VRAM.
+- Reference input.
+
+Tạo video từng scene.
+
+Theo dõi job.
+Retry có giới hạn.
+Lưu prompt_id.
+Lưu seed.
+Lưu đường dẫn output.
+
+Không chạy quá nhiều job đồng thời
+nếu GPU không đủ VRAM.
+
+==================================================
+X. AUDIO AND SUBTITLE
+==================================================
+
+Tạo module TTS.
+
+Hỗ trợ:
+- Giọng nam.
+- Giọng nữ.
+- Giọng đọc tiếng Anh.
+- Giải thích tiếng Việt.
+- Tốc độ phù hợp A1-A2.
+
+Ưu tiên audio riêng cho từng câu thoại
+để kiểm soát thời gian.
+
+Tạo subtitle:
+- English.
+- Vietnamese.
+- SRT.
+- ASS.
+
+Không phụ thuộc vào audio sinh tự động của LTX
+để kiểm soát chính xác lời thoại.
+
+==================================================
+XI. VIDEO ASSEMBLER
+==================================================
+
+Sử dụng FFmpeg.
+
+Ghép:
+- Scene videos.
+- Dialogue audio.
+- Voice-over.
+- Background music.
+- English subtitles.
+- Vietnamese subtitles.
+
+Xuất:
+MP4 H.264.
+
+Đảm bảo:
+- Audio không bị mất.
+- Không bị lệch tiếng.
+- Không bị đen hình.
+- Scene đúng thứ tự.
+- Subtitle đúng thời gian.
+
+==================================================
+XII. QUALITY CONTROL
+==================================================
+
+Kiểm tra tự động:
+
+1. Video có tồn tại.
+2. Video có hình ảnh.
+3. Video có âm thanh.
+4. Đúng thời lượng.
+5. Subtitle tồn tại.
+6. Không thiếu cảnh.
+7. Không trùng cảnh ngoài ý muốn.
+8. Không lỗi render.
+9. Nhân vật không thay đổi quá nhiều.
+10. Không có scene bị sai nội dung.
+
+Cho phép retry từng scene.
+
+Không tạo lại các scene đã đạt QC.
+
+==================================================
+XIII. PROJECT STATE
+==================================================
+
+Sử dụng SQLite hoặc JSON state database.
+
+Mỗi scene có trạng thái:
+
+PENDING
+PLANNED
+IMAGE_GENERATING
+IMAGE_COMPLETED
+VIDEO_GENERATING
+VIDEO_COMPLETED
+AUDIO_COMPLETED
+QC_PASSED
+FAILED
+
+Khi chương trình bị dừng:
+- Giữ nguyên tiến độ.
+- Không tạo lại file hoàn thành.
+- Có thể tiếp tục từ scene lỗi.
+
+==================================================
+XIV. USER INTERFACE
+==================================================
+
+Tạo dashboard local.
+
+Các trường:
+- Topic.
+- English level.
+- Video duration.
+- Visual style.
+- Character generation mode.
+- Resolution.
+
+Các nút:
+- Create New Video.
+- Generate Characters.
+- Generate Storyboard.
+- Generate All Scenes.
+- Retry Failed Scenes.
+- Resume Project.
+- Export Final MP4.
+
+Hiển thị tiến độ từng bước.
+
+==================================================
+XV. IMPLEMENTATION PLAN
+==================================================
+
+Không viết toàn bộ hệ thống một lần
+rồi giả định nó hoạt động.
+
+Triển khai theo giai đoạn:
+
+PHASE 1:
+Environment scanner.
+ComfyUI API connection.
+Workflow inspector.
+
+PHASE 2:
+Image generation workflow.
+Character design.
+Reference sheet generation.
+
+PHASE 3:
+LTX Ingredients workflow.
+Image-to-Video fallback.
+Test một clip ngắn.
+
+PHASE 4:
+Script generation.
+Storyboard.
+Scene orchestration.
+
+PHASE 5:
+TTS.
+Subtitle.
+FFmpeg.
+
+PHASE 6:
+Dashboard.
+State management.
+Retry.
+Quality control.
+
+PHASE 7:
+Integration test.
+Tạo video hoàn chỉnh 10 phút.
+
+Mỗi phase phải có:
+- Code thực tế.
+- Test.
+- Log.
+- README cập nhật.
+
+Nếu thiếu model hoặc custom node,
+hãy báo chính xác thành phần cần cài.
+
+Không được tạo code giả lập,
+không được đánh dấu thành công khi chưa thực sự chạy.
+
+BẮT ĐẦU:
+Kiểm tra môi trường hiện tại,
+tạo cấu trúc dự án và thực hiện PHASE 1.
+Không chạy sản xuất video hàng loạt trước
+khi đã test thành công từng module.
+5. Workflow ComfyUI cần chuẩn bị
+Bạn không cần tự tạo các workflow này. OpenCode sẽ kiểm tra và tìm template tương thích trong ComfyUI.
+
+Các workflow chính nên sử dụng:
+
+Easily Share ComfyUI Online Using Pinggy - DEV Community
+ 
+Workflow 01 – Character Design
+
+Tạo hình nhân vật từ prompt, tạo nhiều phiên bản và chọn hình phù hợp.
+
+#LTX23 - Search / X
+ 
+Workflow 02 – Ingredients Reference
+
+Dùng reference sheet để duy trì nhân vật, đạo cụ và địa điểm.
+
+MimicPC - LTX 2.3 Image to Video & Text to Video Fast - 720p generations of Videos with Audio in 1 min.
+ 
+Workflow 03 – LTX Image-to-Video
+
+Sinh chuyển động từ ảnh keyframe, dùng khi Ingredients không phù hợp.
+
+ComfyUI + LTX 2.3 on M1 Mac — Hand-Drawn AI Animation Workflow | kajimelo — Kaji | Creative A.I. Art and Videos
+ 
+Workflow 04 – LTX Video Production
+
+Tạo video theo prompt, thời lượng và cấu hình GPU.
+
+Tài liệu chính thức:
+
+LTX Ingredients IC-LoRA 
+
+LTX Image-to-Video 
+
+LTX và ComfyUI 
+
+LTX ComfyUI GitHub 
+
+6. Cách triển khai để không bị lỗi
+Mình khuyên không yêu cầu OpenCode tạo luôn 10 phút ngay lần đầu.
+
+Hãy cho nó thực hiện theo thứ tự:
+
+Lần thử
+
+Kết quả cần đạt
+
+Test 1
+
+Tạo được một nhân vật
+
+Test 2
+
+Tạo được reference sheet
+
+Test 3
+
+Tạo được video 5–10 giây có nhân vật
+
+Test 4
+
+Tạo được 3 cảnh cùng nhân vật
+
+Test 5
+
+Tạo video 1 phút có âm thanh
+
+Test 6
+
+Sản xuất video 10 phút
+
+Một lưu ý: LTX Ingredients là công cụ reference-driven chứ không phải hệ thống khóa danh tính tuyệt đối. Cần kiểm tra bằng nhiều cảnh, góc máy và hành động khác nhau trước khi sản xuất hàng loạt.
+
+7. Kết quả cuối cùng bạn hướng tới
+Giao diện sử dụng sẽ đơn giản như thế này:
+
+ENGLISH VIDEO FACTORY
+
+Local AI Studio
+VIDEO TOPIC
+
+At the Restaurant – English A1
+Duration
+
+10 minutes
+
+Style
+
+3D Animation
+
+Language
+
+English + Vietnamese
+
+Character
+
+Auto Generate
+
+Production pipeline
+
+Environment check
+
+Completed
+
+Character generation
+
+Completed
+
+Reference sheet
+
+Completed
+
+Storyboard
+
+Completed
+
+LTX video generation
+
+In progress
+
+Voice and subtitles
+
+Pending
+
+Final MP4
+
+Pending
+
+Final output: English_A1.mp4
+
+1920×1080 · H.264 · English/Vietnamese subtitles
+
+8. Một điều mình muốn bạn chú ý
+Để làm hệ thống này chạy tốt trên máy cá nhân, cần xác định đúng GPU trước khi chọn model và độ phân giải. LTX-2.5 có các cấu hình BF16, INT8 và một số lựa chọn tối ưu VRAM; không nên mặc định tải toàn bộ model BF16. 
+
+LTX Documentation
++1
+
+Bước tiếp theo: Bạn cho mình biết card NVIDIA đang dùng (ví dụ RTX 3060 12GB, RTX 4070 Ti, RTX 4090 hay RTX 5090).
+
+Mình sẽ dựa vào VRAM để thiết kế cấu hình ComfyUI, model tạo ảnh nhân vật, LTX Ingredients, độ phân giải và số cảnh phù hợp, tránh trường hợp OpenCode tự chạy rồi hết VRAM giữa chừng.
+
+
+rtx 3060 12gb, ram 50gb, comfyui Portable D:\AI\image\ComfyUI_windows_portable_nvidia_cu126\ComfyUI_windows_portable, win 11
+
+Tuyệt vời. Với cấu hình này, mình đề xuất giữ nguyên ComfyUI Portable hiện tại, không cài lại từ đầu và không phá môi trường Python đang chạy.
+
+Cấu hình production
+
+Có thể triển khai
+12 GB
+RTX 3060 VRAM
+
+50 GB
+RAM hệ thống
+
+Windows 11
+
+Hệ điều hành
+
+CUDA 12.6
+
+Portable build hiện tại
+
+Đường dẫn ComfyUI
+
+D:\AI\image\ComfyUI_windows_portable_nvidia_cu126\ComfyUI_windows_portable
+
+1. Cấu hình LTX phù hợp với RTX 3060 12GB
+Mình khuyên bắt đầu với cấu hình tiết kiệm VRAM, không chạy model nặng nhất ngay từ đầu.
+
+Thành phần
+
+Cấu hình khởi đầu
+
+Model video
+
+LTX distilled, bản tương thích ComfyUI
+
+Quantization
+
+INT8 hoặc định dạng low-VRAM được hỗ trợ
+
+Resolution test
+
+480p
+
+Clip test
+
+2–4 giây
+
+FPS
+
+24
+
+Batch
+
+1
+
+Video generation
+
+Từng cảnh
+
+Reference
+
+Ingredients IC-LoRA nếu tương thích
+
+Audio
+
+TTS riêng
+
+Tài liệu LTX có hướng dẫn dùng các model INT8 ConvRot cho workflow ComfyUI tiết kiệm VRAM. Tuy nhiên, với 12GB, bạn vẫn phải kiểm thử từng workflow; không thể đảm bảo mọi cấu hình LTX-2.5 đều chạy được. 
+
+LTX Documentation
++2
+
+Lưu ý quan trọng: RTX 3060 không có hỗ trợ FP8 phần cứng giống các GPU đời mới. Đừng để OpenCode tự chọn FP8 chỉ vì thấy tên model có chữ FP8.
+
+50GB RAM cũng khá hữu ích cho offload model, nhưng tốc độ render có thể chậm. Vì vậy hãy chấp nhận sản xuất từng clip và ghép sau.
+
+2. Cấu hình khởi chạy ComfyUI Portable
+Đầu tiên, giữ file BAT hiện tại làm bản backup.
+
+Tạo một file mới tên:
+
+run_english_video_factory.bat
+
+Nội dung:
+
+
+bat
+
+@echo off
+cd /d "D:\AI\image\ComfyUI_windows_portable_nvidia_cu126\ComfyUI_windows_portable"
+
+.\python_embeded\python.exe -s ComfyUI\main.py --listen 127.0.0.1 --port 8188 --lowvram
+
+pause
+Đây là cấu hình thử nghiệm. Nếu gặp lỗi bộ nhớ, OpenCode cần xem log và điều chỉnh các tùy chọn quản lý VRAM phù hợp với phiên bản ComfyUI của bạn. Không thêm hàng loạt flag không rõ tương thích.
+
+Mở trình duyệt kiểm tra:
+
+http://127.0.0.1:8188
+
+3. Prompt bổ sung riêng cho máy của bạn
+Bạn hãy đưa phần này vào OpenCode sau prompt kiến trúc ở tin nhắn trước. Đây là phần rất quan trọng để tránh nó tự cài sai model hoặc phá ComfyUI Portable.
+
+
+text
+
+# HARDWARE AND ENVIRONMENT CONFIGURATION
+
+My computer:
+
+GPU: NVIDIA RTX 3060 12GB
+System RAM: 50GB
+OS: Windows 11
+ComfyUI: Portable NVIDIA CUDA 12.6
+
+ComfyUI root:
+
+D:\AI\image\ComfyUI_windows_portable_nvidia_cu126\ComfyUI_windows_portable
+
+Python executable:
+
+D:\AI\image\ComfyUI_windows_portable_nvidia_cu126\ComfyUI_windows_portable\python_embeded\python.exe
+
+ComfyUI entry point:
+
+ComfyUI\main.py
+
+Local API:
+
+http://127.0.0.1:8188
+
+IMPORTANT RULES:
+
+1. Do not reinstall ComfyUI.
+2. Do not replace embedded Python.
+3. Do not modify existing working model files.
+4. Do not delete existing custom nodes.
+5. Do not install packages into system Python.
+6. Inspect the current environment before making changes.
+7. Back up configuration before modifications.
+8. Use the existing embedded Python for compatible tools.
+
+GPU OPTIMIZATION:
+
+RTX 3060 has 12GB VRAM.
+
+Use:
+- Batch size 1.
+- Low VRAM mode when appropriate.
+- Quantized models supported by the installed workflow.
+- Sequential video generation.
+- Model offloading.
+- Low-resolution testing.
+- Short clips before full production.
+
+Do not assume BF16 or FP8 models will work
+efficiently on this GPU.
+
+MODEL DISCOVERY:
+
+Inspect:
+- diffusion_models
+- text_encoders
+- vae
+- loras
+- checkpoints
+- clip
+- custom_nodes
+
+Generate:
+config/environment_report.json
+
+LTX CONFIGURATION:
+
+Find compatible LTX workflows.
+
+Prefer:
+- Distilled model.
+- INT8 ComfyUI-compatible model files
+  when supported by the workflow.
+- Image-to-Video.
+- Ingredients IC-LoRA if compatible.
+
+Before downloading any model:
+- Check disk space.
+- Check file size.
+- Check compatibility.
+- Ask for confirmation.
+
+Do not download BF16 models unnecessarily.
+
+TEST PLAN:
+
+Test 1:
+Generate one character image.
+
+Test 2:
+Generate one character reference sheet.
+
+Test 3:
+Generate one 480p video clip.
+
+Test 4:
+Generate three clips using the same
+Ingredients reference.
+
+Test 5:
+Measure peak VRAM and system RAM.
+
+Test 6:
+Generate a one-minute English lesson.
+
+Only after all tests pass:
+Enable 10-minute video production.
+
+PROJECT LOCATION:
+
+D:\AI\EnglishVideoFactory
+
+Keep all generated files and project data
+inside this project directory.
+
+Start with environment inspection.
+Do not generate a full video yet.
+4. Những model và workflow cần kiểm tra
+LTX ComfyUI official guide 
+
+LTX Video custom nodes 
+
+Ingredients IC-LoRA reference 
+
+Model compatibility 
+
+Đặc biệt, hãy để OpenCode kiểm tra node Ingredients có thực sự tồn tại trong ComfyUI của bạn trước khi tạo workflow. 
+
+GitHub
++1
+
+5. Mình muốn kiểm tra thêm 2 thông tin trước khi chốt cấu hình
+1. Ổ D: của bạn là loại nào?
+
+
+SSD NVMe
+
+SSD SATA
+
+HDD
+2. ComfyUI hiện tại hoạt động thế nào?
+
+
+Đang chạy bình thường
+
+Đang có nhiều custom nodes
+
+Đang lỗi hoặc chưa chạy được
+3. Driver NVIDIA hiện tại
+
+
+Đã cập nhật driver mới
+
+Driver cũ
+
+Không biết phiên bản
+Mục tiêu mình muốn đạt được với máy bạn: ban đầu tạo video 1 phút ổn định với hai nhân vật nhất quán, sau đó mới mở rộng thành 10 phút. Như vậy bạn không phải mất hàng giờ render rồi mới phát hiện workflow Ingredients bị lỗi hoặc RTX 3060 hết VRAM.
+
+
+* done
+Environment confirmed live. Now I'll inspect the exact ComfyUI install you named and dump the node/object inventory so Phase 1 maps to real nodes and models — not assumptions.
+
+Rich install: LTX 2.3 22B distilled FP8 + LTX 2.5 22B, the **IC-LoRA Ingredients 0.9** adapter, and ComfyUI-LTXVideo nodes are all present. I'll now read the actual node schemas and the shipped LTX example workflows so the inspector/mapper target real graphs.
+
+The LTX 2.5 graphs are subgraph-based (UUID node types) while 2.3 ships flat, API-convertible graphs — that decides the execution path. I'll verify widget ordering and the Ingredients graph structure before writing the converter.
+
+Environment is fully mapped. Critical finding: the shipped LTX 2.3 Ingredients example references model filenames that **don't match what's installed** (`ltx-2.3-22b-dev.safetensors`, `ltxv/ltx2/...` lora paths, `comfy_gemma_3_12B_it`). Phase 1 must detect exactly this. I'll build the project now.
+
+Now I'll write the Phase 1 core: settings, a stdlib-only ComfyUI client (HTTP + native WebSocket), and the workflow inspector.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Two real findings: ComfyUI keeps a stale widget value even after an input is converted to a link (`latent_downscale_factor`), and `LoadImage` reserves a slot for its upload button. Both broke positional mapping — fixing the converter now.
+
+
+
+
+All 21 tests pass and every hardware/model/node check is green. Now the decisive Phase 1 test: can the converter map real roles on the actual LTX 2.3 IC-LoRA Ingredients graph?
+
+Role mapping works on the real graph. Two mapper defects to fix (lora node id, reference chain) plus one widget-count question — checking the node schema before editing.
+
+Confirmed the root cause: `frame_rate` is typed `"FLOAT,INT"` (a union), so my widget detector skipped it and shifted `batch_size`. I'll fix that, repair the mapper's LoRA/reference chains, and add a real Phase 1 acceptance script.
+
+
+
+
+Phase 1 passes against the live server, including a real WebSocket handshake. Refreshing the environment report with the corrected converter and checking the I2V fallback graph maps too.
+
+Mapper needs one more step: the I2V keyframe arrives via `LTXVPreprocess`, not a bare `LoadImage`, so the chain must be traced to the loadable source. Fixing both image chains and adding that fallback to the acceptance test.
+
+
+
+
+
+
+
+All eight live checks pass, including the I2V keyframe resolving to a real `LoadImage`. Correcting one count in the README and cleaning up temp files.
+
+
+
+
+## PHASE 1 hoàn tất — đã chạy thật, không mô phỏng
+
+Dự án nằm tại `D:\AI\EnglishVideoFactory` (3.261 dòng code, stdlib Python only — **không cài gì vào system Python hay python_embeded**, không sửa ComfyUI, không tải model).
+
+### Đã kiểm tra (kết quả thật)
+
+```
+21 unit tests ................ OK
+scripts/phase1_verify.py ..... PASS (8/8 live checks)
+```
+
+| Check live | Kết quả |
+|---|---|
+| ComfyUI health | 0.34.0, torch 2.13.0+cu126 |
+| object_info | 2.149 node class (103 node LTX) |
+| WebSocket | handshake thật, nhận message `status` |
+| queue/history | 0 job đang chạy |
+| Workflow conversion | graph Ingredients: 32 node thực thi, 3 bypass, **0 lỗi cấu trúc**, 0 cảnh báo |
+| Role mapping | **17 role** ánh xạ đúng |
+| Mapper mutation | đổi prompt ✓, đổi seed ✓, `width` bị **chặn** vì đang nối từ `GetImageSize` |
+| I2V fallback | keyframe → `#2004 LoadImage` (truy xuyên qua `LTXVPreprocess`) |
+
+Role thật trên graph LTX 2.3 IC-LoRA Ingredients: `positive_prompt #2483`, `negative_prompt #2612`, `seed #4832`, `iclora #5011`, `checkpoint #3940`, `reference_input → LoadImage`, `output #4852`, `fps #1241`, `frames #3059`.
+
+### Phát hiện quan trọng (báo cáo chính xác, không tự sửa)
+
+**Template LTX dùng tên model không khớp máy này** — `evf preflight` chỉ ra từng node:
+
+| Template cần | Máy đang có |
+|---|---|
+| `ltx-2.3-22b-dev.safetensors` | `ltx-2.3-22b-dev-fp8.safetensors` |
+| `ltxv/ltx2/ltx-2.3-22b-ic-lora-ingredients-0.9` | `ltx-2.3-22b-ic-lora-ingredients-0.9` (khác thư mục) |
+| `ltx-2.3-22b-distilled-lora-384-1.1` | `ltx_2.3_22b_distilled_1.1_...rank_111_bf16` — **adapter khác rank**, phải test chứ không được giả định |
+| `comfy_gemma_3_12B_it` | `gemma_3_12B_it_fp4_mixed` |
+| `ingredients_input.jpg` | chưa có (Phase 2 sẽ tạo reference sheet) |
+
+- 36 workflow LTX: **9 chuyển được sang API** (sau remap model), **27 không chạy được** vì: template 2.5 dùng subgraph (UUID node type) cần Export API, và thiếu node `ClownSampler_Beta`, `SimpleMath+`, depth/canny preprocessor.
+- Vì vậy đường thực thi chọn: **LTX 2.3 flat graph + IC-LoRA Ingredients 0.9**, fallback Image-to-Video.
+
+### Lỗi thật đã sửa trong quá trình làm (đây là lý do phải test trên graph thật)
+
+1. ComfyUI **giữ lại widget value cũ** sau khi input được nối thành link → mapping lệch (`crop='1'`, `use_tiled_encode='disabled'`).
+2. `LoadImage` có thêm slot cho nút upload → dư 1 giá trị.
+3. `frame_rate` kiểu union `"FLOAT,INT"` bị coi là không phải widget → `batch_size` nhận sai giá trị.
+
+### Cấu trúc & lệnh
+
+```
+config/   settings.json, environment_report.json, phase1_verification.json
+src/english_video_factory/  comfyui_client, workflow_inspector, workflow_mapper, environment_agent, cli
+tests/    support + 3 test suite
+scripts/phase1_verify.py
+```
+
+```bat
+cd /d D:\AI\EnglishVideoFactory
+python evf.py env              :: quét môi trường + preflight 36 workflow
+python evf.py status
+python evf.py inspect  "<workflow.json>"
+python evf.py preflight "<workflow.json>"
+python evf.py convert  "<workflow.json>"
+python scripts/phase1_verify.py
+```
+
+### Chưa làm (đúng kế hoạch phase)
+
+Chưa render video/clip nào, chưa tải model, chưa tạo dashboard, chưa có agent 3–9. Phase 2 sẽ: `character_profile.json` → 1 ảnh full-body → 1 reference sheet; Phase 3 remap graph 2.3 IC-LoRA và test 1 clip 480p đo VRAM đỉnh.
+
+Nói rõ: tôi **chưa xem** output hình ảnh nào vì chưa sinh ảnh — Phase 1 chỉ đọc/điều khiển API và phân tích graph.
+
+Bạn muốn tôi làm tiếp **PHASE 2** (sinh 1 ảnh nhân vật 3D cartoon + 1 character reference sheet bằng ComfyUI, lưu vào `projects/{id}/characters/`) không?
+
+
+
+1111111111111111111
+Quá tốt. Với kết quả Phase 1 này, mình đồng ý chuyển sang PHASE 2: Autonomous Character Creation.
+
+Đặc biệt, bạn đã xác định được workflow LTX 2.3 Ingredients 0.9 thực tế, nên không cần xây dựng lại từ đầu.
+
+Mình đề xuất Phase 2 phải tạo được một nhân vật hoàn chỉnh bằng ComfyUI, không chỉ tạo ảnh minh họa.
+
+## 1. Mục tiêu Phase 2
+
+Phase 2 – Character Creation33 Free boy character transparent PNG images
+
+01. Character Portrait
+
+Ảnh chân dung và toàn thân
+
+三视图生成 - 免费在线通过照片生成角色三视图 - HANYUAI 图像助理
+
+02. Character Sheet
+
+Chính diện, nghiêng, phía sau
+
+Danial - rig for Maya
+
+03. Expression Sheet
+
+Biểu cảm và trạng thái khuôn mặt
+
+71 Free Character Animation transparent PNG images
+
+04. Validation Image
+
+Ảnh kiểm tra nhận diện
+
+## 2. Những yêu cầu kỹ thuật phải giao cho OpenCode
+
+Có 6 yêu cầu quan trọng:
+
+1. Tạo character profile trước khi tạo ảnh.
+2. Dùng ComfyUI tạo ảnh nhân vật bằng model thực tế đang cài.
+3. Tạo reference sheet từ cùng nhân vật, không tự tạo một người khác.
+4. Kiểm tra hình ảnh đầu ra trước khi chấp nhận.
+5. Lưu reference sheet để Phase 3 sử dụng cho Ingredients IC-LoRA.
+6. Không tự ý chạy LTX 22B trong Phase 2.
+
+Đặc biệt, vì máy bạn có RTX 3060 12GB, Phase 2 chỉ cần tạo ảnh và kiểm tra reference. Chưa cần tiêu tốn VRAM cho video.
+
+## 3. Prompt giao cho OpenCode triển khai Phase 2
+
+Bạn copy đoạn dưới đây vào phiên OpenCode đang làm dự án:
+
+text
+
+```text
+
+CONTINUE PROJECT: D:\AI\EnglishVideoFactory
+
+PHASE 1 IS COMPLETE.
+
+Start PHASE 2:
+AUTONOMOUS CHARACTER CREATION.
+
+Do not rebuild Phase 1.
+Do not modify the existing ComfyUI installation.
+Reuse the existing ComfyUI API client,
+workflow inspector and workflow mapper.
+
+GOAL:
+
+Create one consistent 3D cartoon character
+using the actual local ComfyUI installation.
+
+STEP 1 - CHARACTER PROFILE
+
+Create:
+projects/restaurant_a1/characters/alex/
+    character_profile.json
+
+Define:
+- character_id
+- name
+- gender
+- apparent_age
+- face_description
+- hairstyle
+- hair_color
+- eye_color
+- skin_tone
+- body_type
+- clothing
+- clothing_colors
+- personality
+- art_style
+- visual_identity_prompt
+
+STEP 2 - INSPECT IMAGE MODELS
+
+Inspect existing local image models.
+
+Check:
+- checkpoints
+- diffusion_models
+- text_encoders
+- vae
+- loras
+
+Select the best compatible local image workflow.
+
+Do not download anything.
+
+STEP 3 - GENERATE CHARACTER
+
+Use ComfyUI API.
+
+Generate:
+1. Full-body character image.
+2. Portrait image.
+
+Style:
+High-quality 3D animated educational character.
+Friendly face.
+Clean studio lighting.
+Consistent clothing.
+Full body visible.
+Simple neutral background.
+
+Save original outputs.
+
+STEP 4 - GENERATE REFERENCE SHEET
+
+Use the accepted character image as the
+identity reference.
+
+Create:
+- Front view.
+- Side view.
+- Back view.
+- Facial expression sheet.
+- Full-body character reference sheet.
+
+IMPORTANT:
+All views must represent the same character.
+
+Do not create a new unrelated character
+for each view.
+
+If the installed image workflow cannot
+guarantee identity consistency, use a
+reference-conditioned workflow if available.
+
+Do not pretend consistency is guaranteed.
+
+STEP 5 - QUALITY CONTROL
+
+Check:
+- Face consistency.
+- Hair consistency.
+- Clothing consistency.
+- Body proportions.
+- Image quality.
+- Missing limbs.
+- Distorted face.
+- Text artifacts.
+
+Save QC report.
+
+Do not overwrite accepted images.
+
+STEP 6 - OUTPUT
+
+Save:
+
+projects/restaurant_a1/characters/alex/
+    character_profile.json
+    portrait.png
+    full_body.png
+    front.png
+    side.png
+    back.png
+    expression_sheet.png
+    ingredients_reference.png
+    qc_report.json
+
+STEP 7 - PHASE 2 TEST
+
+Generate one character only.
+
+Show:
+- Actual generated images.
+- Workflow used.
+- Model used.
+- Seed.
+- Generation time.
+- Peak VRAM if measurable.
+
+Do not start Phase 3 automatically.
+
+Wait for approval after Phase 2.
+
+Run all tests and report actual results.
+```
+
+## 4. Tiêu chuẩn nghiệm thu Phase 2
+
+Mình muốn bạn kiểm tra được các kết quả sau trước khi chuyển sang video:
+
+| Hạng mục | Điều kiện |
+| --- | --- |
+| Full body | Nhìn thấy toàn thân |
+| Portrait | Khuôn mặt rõ |
+| Front/Side/Back | Cùng một nhân vật |
+| Expression | Không biến đổi nhận diện |
+| Reference sheet | Có thể dùng cho Ingredients |
+| VRAM | Không gây crash GPU |
+| API | Sinh ảnh tự động thành công |
+
+Một lưu ý quan trọng: Reference sheet là đầu vào cho Ingredients, không phải bằng chứng rằng IC-LoRA đã giữ nhân vật thành công. Phase 3 phải kiểm chứng bằng ít nhất ba clip có hành động và góc máy khác nhau.
+
+## 5. Lộ trình tiếp theo
+
+1. Phase 2 – Character Creation
+   Tiếp theoTạo nhân vật và reference sheet bằng ComfyUI.
+2. Phase 3 – LTX Ingredients Test
+   Kiểm tra model FP8, adapter Ingredients, mapping workflow và VRAM trên RTX 3060.
+3. Phase 4 – Storyboard Automation
+   AI tự viết kịch bản, chia cảnh và tạo keyframe.
+4. Phase 5 – Video Production
+   Tạo video từng cảnh và kiểm tra tính nhất quán nhân vật.
+5. Phase 6 – Audio & Subtitles
+   TTS tiếng Anh, giải thích tiếng Việt, phụ đề.
+6. Phase 7 – Final Assembly
+   Ghép video 10 phút và xuất MP4.
+
+Khuyến nghị của mình: Hãy bắt đầu với Alex trước, nghiệm thu khuôn mặt và reference sheet thật kỹ rồi mới tạo Emma. Nếu reference đầu vào không tốt thì tất cả các cảnh LTX phía sau sẽ bị ảnh hưởng.
+
+
+* done
+I'll start by re-reading the Phase 1 code I need to reuse and inspecting the actual local image models, then build Phase 2 on top of that.
+
+ComfyUI is up with 11.8 GB VRAM free. Now reading the Phase 1 modules I must reuse, and inspecting local image models in parallel.
+
+The file tools resolve against the workspace root, not `D:\AI\...`, so I'll use absolute paths.
+
+Rich model set: Flux, SDXL, Qwen-Image, Qwen-Image-Edit, plus LTX. Let me check which nodes actually exist for reference-conditioned editing, and whether any imaging library is already importable.
+
+PIL 12.3 and numpy 2.5 are already installed (no packages added). `TextEncodeQwenImageEditPlus` is available — a real reference-conditioned path for view consistency. Let me pull its schema and look for an official Qwen template graph to copy rather than guess.
+
+Found Qwen-Image-Edit 2511 + its 4-step Lightning LoRA locally — the strongest identity-preserving option. Let me find the official template graph so I copy a verified structure instead of guessing.
+
+Official 2511 edit and 2512 t2i templates exist. I'll convert them with the existing inspector instead of hand-building. Let me check their structure and model references.
+
+The 2512 t2i template is flat and uses exactly the installed model files. The 2511 edit template wraps its graph in a subgraph — let me read the subgraph internals to get the verified topology.
+
+I now have the verified 2511 edit topology flattened. Let me read the CLI/config/error modules so Phase 2 plugs in cleanly, and confirm the inspector API surface.
+
+I have everything I need: the verified 2511 edit topology, a flat 2512 t2i template, and PIL/numpy already present. Writing the model-catalog and graph-builder modules first, then I'll smoke-test a real generation before building the rest.
+
+
+
+
+Now the settings block, the character profile, and a fix: `LoadImage`'s API input is only `image` (the upload slot is UI-only).
+
+
+
+
+Graph builders are in. Now a real smoke test — resolve plans, validate both graphs against `/object_info`, and actually render the full body.
+
+
+
+
+Two fixes: uploaded image names legitimately aren't in the combo list yet (`image_upload` inputs), and the plan's rationale list wasn't attached.
+
+
+
+
+
+
+
+First generation is still loading models (20B from disk). Let me check its progress while I write the QC module.
+
+
+
+
+Job is sampling (VRAM/RAM loaded). Writing the sheet composer and the character agent while it runs.
+
+
+
+
+The full-body render succeeded (prompt `72ff6aec…`). Let me pull it and look at it before building the rest of the pipeline.
+
+The render matches the profile exactly — cream shirt, teal apron, chestnut hair, studio background. The graph chain is proven. Now the character agent, config defaults, and CLI wiring.
+
+
+
+
+Now the CLI wiring. Let me also check the existing test harness conventions.
+
+Adding the CLI surface, plus fixing the shot-planning relaxation and a duplicated branch.
+
+
+
+
+Now the test suite, fixtures, and the Phase 2 verification script — plus a correctness fix so the "one identity anchor" verdict follows the full reference chain.
+
+
+
+
+
+
+
+
+
+
+Running the new test suite now to catch API mismatches before the real generation.
+
+Three real issues: fixtures lacked `output` arrays (so `link()` couldn't verify slots), a config mismatch, and a wrong test assumption about flatness. Fixing all three.
+
+
+
+
+`_check_value` flags uploaded image names — a genuine false positive the Phase 2 edit graph exposed. Fixing it narrowly, plus the fixture path and threshold.
+
+
+
+
+
+
+
+81 tests pass (60 new, 21 Phase 1 unchanged). Now a live dry-run to validate every graph against the real server before spending GPU time.
+
+All six graphs validate with zero errors against the live server. Starting the real generation in the background.
+
+While that runs, writing the verification script and README section.
+
+
+
+
+Good progress: full body in 31.5s, portrait now queued. Reading the README structure to document Phase 2.
+
+The portrait job is still loading its 20B edit model. Retrying the README edit (my previous argument was malformed).
+
+
+
+
+Edit jobs run ~45s each; three remain. Waiting for completion.
+
+All nine deliverables exist. Let me look at the actual renders — the QC warnings only matter if the images really drifted.
+
+Views are genuinely consistent — same face, hair, apron, trousers, shoes across portrait/front/side/back. But the expression sheet has a stray full-body cell where a ninth face should be, and my QC reports misleading warnings on the grid. Fixing both, plus a real bug: a subset run would overwrite the manifest.
+
+
+
+
+
+
+
+
+
+
+Threshold needs data, not a guess. Let me measure the real palette overlaps across the generated views before setting it.
+
+Real measurements show palette overlap can't discriminate: portrait 0.53 and back 0.80 are legitimately identical garments. I'll report it as a measurement, not a verdict, and align the manual checks to exactly the required list.
+
+
+
+
+
+
+
+84 tests pass. Now regenerating only the expression sheet with the firmer prompt.
+
+Let me check the regenerated expression sheet and fix a genuine QC false positive: the studio backdrop is a soft gradient, so a fixed threshold flags phantom edge-cropping.
+
+
+
+
+The regrid produced 4×3 cells with weak expression range — a single generation can't control cell count. I'll generate each expression separately (same portrait reference) and compose a labelled 3×2 sheet, which guarantees the layout.
+
+
+
+
+
+
+
+That last edit left a placeholder hack. Let me rewrite the manifest block properly.
+
+
+
+
+
+
+
+
+
+
+
+
+
+85 tests pass. Regenerating the expression sheet as six separate reference-conditioned renders composed into a labelled grid.
+
+Four of six expression cells done (~44s each). Two remain plus QC and sheet assembly.
+
+Generation and composition succeeded; only the final CLI table crashed on the composed row's `seed: None`. Fixing that print and re-running the checks.
+
+
+
+
+Warnings are now 0 fail, but two checks still misfire on real images. Let me diagnose the silhouette edges rather than guess.
+
+The backdrops have a strong vignette (edge pixels are 55–80 RGB units off the median), so a median-based background model is wrong. Measuring the real distributions to build an adaptive threshold.
+
+The backdrop is a radial vignette, so I'll fit a robust quadratic surface to the border and measure residuals — that separates figure from backdrop properly, and rates background cleanliness by texture instead of raw spread.
+
+
+
+
+
+
+
+
+
+
+
+
+
+The left edge has a sharp radial falloff a quadratic can't capture. Testing a radial basis before changing the code.
+
+The left edge is the figure's soft contact shadow, not a cropped limb. Let me separate solid subject from shadow with a stricter threshold.
+
+Solid-subject threshold of 65–75 gives stable, sane boxes across all views. Implementing that split, and setting the resolution floor to the actual 720p requirement.
+
+
+
+
+
+
+
+
+
+
+Automated QC is now clean: 0 failures, 1 expected warning (the portrait is deliberately a close-up, so it touches the frame). Let me view the composed sheets and run the verification.
+
+Verification caught three real issues: a stale 768 threshold, the sheet excluded from the QC hash check, and no panel metadata in the report. Fixing all three.
+
+
+
+
+51/51 checks pass. Let me look at the final sheets and re-run the tests.
+
+The expression cells came out as full-body figures, not faces — the prompt didn't hold the camera framing. Let me add a framing-locked prompt variant and test one cell before regenerating all six.
+
+
+
+
+The framing-locked prompt works — proper head-and-shoulders close-up, same character. Regenerating all six cells with it.
+
+While that renders, updating the README with the real Phase 2 documentation.
+
+
+
+
+
+
+
+Complete. Let me view the new expression sheet and run the final checks.
+
+The expression sheet is now correct. One honest gap remains: cell backdrops vary (some grey, some white) and my checks only see the grid. Let me measure each cell individually.
+
+
+
+
+Cell-level QC now surfaces a real finding: three expression cells have whiter backdrops than the portrait baseline. That's genuine model variance, so I'll document it rather than hide it.
+
+
+
+
+All checks pass. Cleaning up my temporary files and confirming the final deliverable set.
+
+Phase 2 is complete and verified. Everything below is from real runs against your local ComfyUI — no mocks, no downloads, nothing in the ComfyUI install was modified.
+
+## What was built
+
+Five new modules in `src/english_video_factory/`, alongside the unchanged Phase 1 client/inspector/mapper:
+
+| Module | Role |
+|---|---|
+| `image_models.py` | Reads installed checkpoints/UNETs/encoders/VAEs/LoRAs from live `/object_info` and resolves a runnable plan, or refuses with the installed list |
+| `image_graph.py` | Builds Qwen-Image 2512 (t2i) and Qwen-Image-Edit 2511 (reference edit) API graphs, schema-checked before queueing |
+| `image_qc.py` | Fitted-backdrop silhouette, colour bands, focus, palette/histogram comparisons |
+| `reference_sheet.py` | Labelled Pillow grid composition |
+| `character_agent.py` | The pipeline: profile → anchor → QC gate → views → expressions → sheet + manifest + QC |
+
+CLI: `evf image-models`, `evf character [--dry-run] [--only …] [--force]`, `evf char-qc`.
+
+## Step 2 — models selected (nothing downloaded)
+
+62 diffusion models, 15 checkpoints, 29 text encoders, 28 VAEs, 28 LoRAs installed. Chosen:
+
+- **t2i**: `qwen_image_2512_fp8_e4m3fn` + `Qwen-Image-2512-Lightning-4steps` LoRA → 4 steps, cfg 1.0
+- **reference edit**: `qwen_image_edit_2511_fp8mixed` + `Qwen-Image-Edit-2511-Lightning-4steps` → 4 steps, cfg 1.0
+- **encoder/VAE**: `qwen_2.5_vl_7b_fp8_scaled`, `qwen_image_vae`
+
+I picked the edit model because Flux/SDXL have no reference-conditioned path here, and identity consistency was the requirement. Graph shapes come from installed templates; the 2511 template is subgraph-wrapped, so I flattened its actual topology (ComfyUI cannot POST a subgraph node type).
+
+## Step 3–6 — actual output
+
+| Shot | Kind | Seed | Time | Peak VRAM |
+|---|---|---|---|---|
+| `full_body.png` | t2i 832×1472 | 771102 | 31.5 s | 10.78 GB |
+| `portrait.png` | edit ← full_body | 771103 | 256.3 s | 9.81 GB |
+| `front.png` | edit ← full_body | 771104 | 45.2 s | 11.07 GB |
+| `side.png` | edit ← full_body | 771105 | 44.9 s | 11.17 GB |
+| `back.png` | edit ← full_body | 771106 | 44.2 s | 11.29 GB |
+| 6 expression cells → `expression_sheet.png` | edit ← portrait, composed | 771112–117 | 263 s | 11.65 GB |
+
+Total 1045 s. All nine files are in `projects\restaurant_a1\characters\alex\`, plus `manifest.json` (per-shot prompt/model/seed/timing/graph), `raw/` (untouched ComfyUI originals), `archive/` (four superseded runs — no accepted file was ever overwritten).
+
+The views are visibly the same person: same freckled face, chestnut tousled hair, cream shirt, teal apron (with back X-straps and waist ties), charcoal trousers, brown shoes. `portrait`, `front`, `side`, `back` are all edits of the one anchor file; expressions chain portrait → anchor.
+
+## Step 5 — QC
+
+`qc_report.json`: **74 pass, 0 fail, 7 warn, 42 info, 48 manual**. Verdict is explicitly `accepted: false`.
+
+- Automated checks cover dimensions, focus, backdrop cleanliness, subject presence, solid-figure framing and per-view consistency (head histogram, backdrop colour, figure height).
+- The 8 questions from your brief — face/hair/clothing consistency, proportions, quality, missing limbs, distorted face, text artifacts — are marked **manual**, with the available proxy named. I did not claim they passed.
+- Real warnings I'm reporting rather than hiding: 3 expression cells are lighter than the portrait backdrop (ΔE 21.2 / 11.1 / 23.3), and the portrait correctly reports frame contact because it is a deliberate close-up.
+
+Two measurement bugs I had to fix for the numbers to mean anything: the backdrops are a radial vignette (a median-colour model reported corners as "the character"), and the soft contact shadow reached the frame edge (now excluded from the framing box via a stricter solid mask).
+
+## Checks run
+
+- `python -m unittest discover -s tests -t tests` → **86 tests OK** (65 new)
+- `python scripts/phase2_verify.py` → **PASS 51/51** (hashes prove QC saw the same bytes; every model re-confirmed installed)
+- `python evf.py character --dry-run` → all 11 graphs validated with 0 errors before any GPU time
+
+I also changed one line of logic in Phase 1's `workflow_inspector._check_value`: it flagged uploaded image filenames as "not installed", which is a false positive for `image_upload` inputs and blocked the edit graph from validating. Everything else in Phase 1 is untouched.
+
+## Limits worth knowing
+
+- Edit outputs are **752×1392** — `FluxKontextImageScale` snaps to the model's preset grid, so they're narrower than the 832 px t2i render.
+- Identity is prompted + reference-conditioned. There is no face-embedding model or identity lock here, so consistency is strongly constrained, not guaranteed.
+- Peak VRAM is GPU-wide sampling (includes your desktop), not model-only.
+
+I did not start Phase 3. Phase 3 would copy an LTX 2.3 IC-LoRA graph, remap its model names to your installed files, feed `ingredients_reference.png` as the reference and render one 480p 3–5 s clip to measure real VRAM and time — say the word and I'll begin.
+
+
+1111111111
+Phase 2 làm rất tốt về mặt kỹ thuật. Nhưng có một điểm mình muốn giữ đúng quy trình: QC hiện tại là `accepted: false`, vì vậy chưa nên coi Alex đã được nghiệm thu hoàn toàn.
+
+Mình đề xuất tiếp tục theo hướng Phase 2.5 – Character Approval, sau đó mới chạy Phase 3.
+
+## 1. Những gì đã đạt được
+
+Đã hoàn thành kỹ thuật- Tạo Alex bằng Qwen-Image 2512.
+- Tạo portrait, full body, front, side, back.
+- Tạo expression sheet.
+- Dùng Qwen-Image-Edit 2511 để tham chiếu ảnh nhân vật.
+- 86 unit tests thành công.
+- 51/51 kiểm tra Phase 2 thành công.
+- Peak VRAM 11.65 GB, khá sát giới hạn RTX 3060 12GB.
+
+Điều cần lưu ý: reference consistency đã được hỗ trợ bằng ảnh tham chiếu, nhưng chưa phải identity lock tuyệt đối.
+
+## 2. Việc nên làm trước Phase 3
+
+Mình muốn OpenCode tạo một báo cáo duyệt nhân vật với các ảnh thực tế:
+
+- `full_body.png`
+- `portrait.png`
+- `front.png`
+- `side.png`
+- `back.png`
+- `expression_sheet.png`
+- `ingredients_reference.png`
+
+Kiểm tra trực quan:
+
+- Khuôn mặt có giống nhau không?
+- Tóc và màu tóc có nhất quán không?
+- Áo, tạp dề, quần và giày có giữ nguyên không?
+- Ảnh reference có bố cục phù hợp Ingredients không?
+
+Nếu đạt thì đánh dấu Alex là approved. Nếu chưa, chỉ tạo lại những ảnh lỗi, không render lại toàn bộ.
+
+## 3. Prompt tiếp theo cho OpenCode
+
+text
+
+```text
+
+PROJECT: D:\AI\EnglishVideoFactory
+
+Continue with PHASE 2.5: CHARACTER APPROVAL
+and PHASE 3: LTX INGREDIENTS VALIDATION.
+
+IMPORTANT:
+Do not modify accepted Phase 2 images.
+Do not regenerate Alex unless a specific visual defect
+is identified and approved.
+
+PHASE 2.5:
+
+1. Generate a visual contact sheet of all accepted images.
+2. Inspect full_body, portrait, front, side, back.
+3. Inspect expression_sheet.
+4. Inspect ingredients_reference.
+5. Produce a character approval report.
+6. Clearly separate automated checks and manual checks.
+
+If images are not approved:
+- Identify specific defects.
+- Regenerate only defective views.
+- Preserve original images in archive.
+
+Do not mark the character approved automatically
+based only on histogram or colour similarity.
+
+PHASE 3: LTX INGREDIENTS TEST
+
+Use the actual installed:
+- LTX 2.3 22B distilled FP8.
+- IC-LoRA Ingredients 0.9.
+- Existing ComfyUI-LTXVideo nodes.
+
+Reuse the Phase 1 workflow inspector,
+mapper and ComfyUI client.
+
+Before execution:
+1. Read the actual installed model filenames.
+2. Verify every model and LoRA node.
+3. Verify reference image input.
+4. Verify all required graph links.
+5. Verify the final API graph.
+6. Run preflight with zero structural errors.
+
+GPU:
+RTX 3060 12GB.
+System RAM: 50GB.
+
+Generation:
+- Resolution: 480p.
+- Batch: 1.
+- Duration: 3-5 seconds.
+- Generate one clip at a time.
+- Monitor GPU VRAM and system RAM.
+- Do not run parallel LTX jobs.
+
+TEST SCENES:
+
+Scene 1:
+Alex standing and waving at the camera.
+
+Scene 2:
+Alex walking inside a restaurant.
+
+Scene 3:
+Alex talking to a restaurant waiter.
+
+Use the same Ingredients reference for all scenes.
+
+For each scene record:
+- Workflow.
+- Prompt.
+- Seed.
+- Model.
+- LoRA.
+- Duration.
+- Resolution.
+- Generation time.
+- Peak VRAM.
+- Output file.
+- QC result.
+
+IMPORTANT:
+Do not claim character consistency is successful
+without inspecting all three generated clips.
+
+If OOM:
+- Capture the error.
+- Stop the current job.
+- Do not repeatedly retry the same configuration.
+- Report the exact failing stage.
+
+Do not start full 10-minute production.
+
+At completion:
+Create phase3_report.json.
+Show all three clips for review.
+Wait for approval.
+```
+
+## 4. Tiêu chuẩn nghiệm thu Phase 3
+
+| Kiểm tra | Yêu cầu |
+| --- | --- |
+| Clip 1 | Alex vẫy tay |
+| Clip 2 | Alex đi bộ |
+| Clip 3 | Alex hội thoại |
+| Nhân vật | Cùng nhận diện |
+| Trang phục | Không tự đổi |
+| LTX | Render thật thành công |
+| VRAM | Không OOM |
+| Reference | Cùng Ingredients input |
+
+Một điều mình đặc biệt muốn kiểm tra: Alex có giữ đúng khuôn mặt khi chuyển từ đứng yên sang đi bộ và hội thoại hay không. Đây mới là bài test có giá trị trước khi sản xuất hàng chục cảnh.
+
+## 5. Sau Phase 3
+
+## Lộ trình sản xuất
+
+1. Hoàn thànhPhase 1 – Environment & Workflow Inspector
+2. Hoàn thành kỹ thuậtPhase 2 – Character Creation
+3. Tiếp theoPhase 2.5 + Phase 3 – Approval & LTX Test
+4. Phase 4 – Storyboard AI
+5. Phase 5 – Video Production
+6. Phase 6 – TTS & Subtitle
+7. Phase 7 – Automatic 10-minute MP4
+
+Quan điểm của mình: Đừng vội tăng số lượng clip. Hãy chứng minh một nhân vật giữ được nhận diện qua ba hành động khác nhau trước. Nếu Phase 3 đạt, chúng ta mới xây dựng hệ thống sản xuất video tiếng Anh 10 phút tự động trên RTX 3060.
+
+
+* done
+Starting with reconnaissance for both phases: the saved Phase 1 workflow state, and the actual LTX 2.3 Ingredients workflow on disk.
+
+Found the exact workflow and its seven remaps. Let me convert it to API format and inspect the real graph structure.
+
+Graph is clear: resolution comes from the reference image via `GetImageSize`, frames from `#5072`. Let me check the resize node and exact installed model names.
+
+Before approving anything I need a close look. Building a contact sheet plus zoomed crops of the risky areas (hands, feet, face).
+
+Inspection findings: identity is clean, shoes and hair are fine, hands have soft finger separation (mild, typical of the model). Now building the approval artifacts.
+
+
+
+
+
+
+
+Phase 2.5 report is written. Now viewing the contact sheet and checking the client API for the Phase 3 probe.
+
+Contact sheet renders correctly — Phase 2.5 is done. Now the Phase 3 groundwork: verifying the resize node accepts explicit dimensions (this controls 480p).
+
+
+
+
+The 400 error is informative: ComfyUI wants dynamic sub-inputs as `resize_type.width` etc., and my subfolder path was wrong. Fixing both.
+
+
+
+
+480p control is confirmed deterministic. Let me check the VRAM monitor API and settings shape, then write the Phase 3 agent.
+
+
+
+
+Now the Phase 3 agent: template conversion, verified remapping, structural preflight, monitored single-clip runs.
+
+
+
+
+Two expressions I wrote are nonsense (the fps parse and the reference width). Fixing before anything runs.
+
+
+
+
+The remap lookup used a node id where a class name belongs. Adding the class to each remap.
+
+
+
+
+ComfyUI mixes two combo schema shapes; handling the newer `["COMBO", {"options": …}]` form too.
+
+
+
+
+Two fixes: the IC-LoRA reference must live at the input root with a unique name, and the report directory must exist.
+
+
+
+
+Preflight is clean for all three scenes (32 nodes, 49 links, 0 errors). Freeing GPU memory and starting scene 1 in the background so I can watch it.
+
+GPU cleared to 1 GB used. Starting scene 1 now — I'll write tests for the new modules while it renders.
+
+
+
+
+
+
+
+Found it: the test package relies on `qwen_support` to set up `sys.path`, and my new files sort before it. Adding an explicit bootstrap.
+
+
+
+
+109 tests pass. Scene 1 has the model loaded (11.5 GB in VRAM) and is sampling — waiting it out.
+
+The job is running but the GPU sits at 2% — likely streaming 22B weights from RAM. Sampling utilisation over time to confirm it's working, not stalled.
+
+The job is streaming weights (GPU 2–8%, 48 GB RAM in use) — that's ComfyUI's low-VRAM path for a 22B model. While it works, I'll write the Phase 3 verifier.
+
+
+
+
+That placeholder was malformed — writing the real verifier now.
+
+
+
+
+Sampling at 100% now. Waiting for the clip to finish, polling the queue.
+
+Scene 1 done: 717 s, 10.78 GB VRAM, 58.9 GB RAM peak, QC pass. Inspecting its frames before running the next scene.
+
+Scene 1 reveals a real defect: Alex's identity is right, but the reference sheet itself leaked into the frame as background panels. Archiving this baseline as evidence before changing anything.
+
+Applying a single-character reference (no sheet panels) and a prompt that forbids reproducing the reference image, then re-running scene 1.
+
+
+
+
+
+
+
+Better: no sheet leak, restaurant visible, but the background collapses to the studio backdrop after ~1 s and the waving hand distorts. That's a finding to record, not something to hide. Fixing report merging, then running scenes 2 and 3.
+
+
+
+
+
+
+
+The poll command hit the host's 295 s cap; the run itself continues in the background. Checking progress.
+
+Scene 2 is done (319 s). Inspecting its frames while scene 3 renders.
+
+Scene 2 keeps the restaurant background across the clip and reads as Alex, though the face drifts from the approved portrait. Waiting on scene 3.
+
+All three clips exist. Inspecting scene 3 and confirming the merged report.
+
+All three inspected. Writing the manual review and running the Phase 3 verifier.
+
+
+
+
+Phase 3 verifies 107/107. Updating the README with both phases and their real numbers.
+
+
+
+
+All checks pass. Building a review sheet of all three clips and opening it for you.
+
+Both phases are complete, verified, and the review sheet is open in the Preview panel.
+
+## Phase 2.5 — Character approval
+
+`python evf.py approve` produced `projects\restaurant_a1\characters\alex\approval\`: a labelled contact sheet, `approval_report.json`, and a readable `approval_report.md`.
+
+The report refuses to blur the line you asked about:
+
+- **Automated** — inherited from `qc_report.json`: 74 pass, 7 warn, **0 fail**, 42 info, 48 manual. It states `can_approve_identity: false` and explains that pixel checks cannot recognise a face.
+- **Manual** — `observations.json`, written after viewing the contact sheet plus native-resolution crops of hands, feet, face and apron back. Seven targets, three defects.
+
+`decision.approved` is read only from the manual half, and any `major` defect vetoes it. Missing observations raise an error — there is no path where the code approves on its own.
+
+**Verdict: approved, zero regeneration.** Defects found and accepted, not hidden:
+
+| Id | Severity | Finding |
+|---|---|---|
+| `hands-soft` | minor | fingers merge into a paddle at full-body scale — no extra or missing digits |
+| `cell-backdrop` | minor | 3 expression cells lighter than the portrait backdrop (ΔE 11–23) |
+| `portrait-width` | informational | edit renders 752 px wide vs the 832 px anchor |
+
+All seven accepted images are pinned by SHA-256 in the report, and `archive/` still holds the four superseded runs.
+
+## Phase 3 — LTX Ingredients test
+
+**Before anything ran**, six model inputs were remapped against the live enums (template → installed): `ltx-2.3-22b-dev` → `ltx-2.3-22b-distilled-fp8`, rank-384 LoRA → the installed rank-111 distilled LoRA, `comfy_gemma_3_12B_it` → `gemma_3_12B_it_fp4_mixed`, IC-LoRA Ingredients 0.9, audio VAE via the checkpoint (its loader takes a checkpoint, not an audio VAE file).
+
+Preflight: **32 nodes, 49 links, 0 structural errors** on all three graphs. Two facts the API forced out: dynamic combos need `resize_type.width/height/crop` (plain `width` is rejected as missing), and `LoadImage` resolves only plain names in the input root — so the reference is staged as `evf_alex_reference.png`. Resolution comes from the reference via `GetImageSize`, so the resize node is what pins 864×480.
+
+| Scene | Seed | Time | Peak VRAM | Peak RAM | File |
+|---|---|---|---|---|---|
+| 1 — waves | 880101 | 352.0 s | 11.40 GB | 59.86 GB | `videos\scene1_wave\output_00005_.mp4` |
+| 2 — walks | 880102 | 319.5 s | 11.32 GB | 59.83 GB | `videos\scene2_walk\output_00006_.mp4` |
+| 3 — talks to waiter | 880103 | 314.0 s | 11.00 GB | 59.79 GB | `videos\scene3_waiter\output_00007_.mp4` |
+
+All 864×480, 24 fps, 97 frames, 4.04 s, cfg 1, `euler_ancestral_cfg_pp`, 9 manual sigmas. No OOM; **RAM was the ceiling, not VRAM** — ComfyUI streams the 22B model, peaking at 59.9 GB of 63.7 GB.
+
+### What the clips actually show
+
+The **first attempt failed and is archived** (`videos\archive\scene1_panel_leak\`): with the six-panel `ingredients_reference.png` as the guide, the IC-LoRA rendered the reference sheet itself as scenery — panel grid and captions included. I re-ran once with a single accepted render (`full_body.png`) and an explicit "the reference is not part of the scene" instruction. The grid disappeared and the restaurant appeared.
+
+Remaining, from inspecting three frames of every clip:
+
+- **Character consistency is not successful at face level.** All three read as the same design — hair, apron, shirt, trousers, build — but the face drifts from the approved portrait every time. The report records `clips_with_face_level_identity: 0`.
+- Scene 2 holds its restaurant interior throughout. **Scene 1 loses the room after ~1 s** and falls back to the reference's studio grey. Scene 3 holds, but an unrequested grey-suited figure enters the final frame.
+- Hands: scene 1 splays over-long fingers mid-wave; scene 3's gestures smear.
+
+### Verification
+
+- `python scripts/phase3_verify.py` → **107/107 PASS** (graphs, live model enums, 864×480, 97 frames, 4.04 s, distinct seeds, one shared reference, non-blank frames, and a check that the report never claims identity was auto-verified).
+- `python -m unittest discover -s tests -t tests` → **109 tests OK**; `phase2_verify.py` → **51/51 PASS**.
+
+### Status
+
+**Not approved for a 10-minute lesson.** Everything is in `videos\phase3_report.json` (per-scene workflow, prompt, seed, model, LoRA, duration, resolution, time, VRAM, RAM, output, QC) with the manual judgement attached under `manual_review`.
+
+Two things I could not verify: motion. I inspected three stills per clip, so waving, walking and talking are unproven as motion — play the MP4s to check. The review sheet (`videos\review_sheet.png`) shows all nine frames.
+
+When you're ready, the cheapest next experiments are: a cropped head-and-shoulders reference so the face dominates the guide, the two-stage pipeline instead of single-stage distilled, and a higher step count to test whether the rank-111 LoRA is under-baking the sampler.
+
+
+11111111
